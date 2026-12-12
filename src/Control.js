@@ -3,6 +3,7 @@ import { fetchWeatherApi } from 'openmeteo';
 const USE_IPAPI = true;
 const LOCATION = 'https://ipapi.co/json/';
 const WEATHER = 'https://api.open-meteo.com/v1/forecast';
+const AIR_QUALITY = 'https://air-quality-api.open-meteo.com/v1/air-quality';
 const NWS_COUNTRIES = ['US', 'PR', 'VI', 'GU', 'AS', 'MP'];
 const ALERTS = 'https://api.weather.gov/alerts/active';
 const NEXT_UNITS = {
@@ -49,6 +50,7 @@ class Control {
     let located = device.catch(this.useDefaultLocation.bind(this));
     located.then(this.updateWeather.bind(this));
     located.then(this.updateAlerts.bind(this));
+    located.then(this.updateAirQuality.bind(this));
   }
 
   checkLocation(location) {
@@ -130,6 +132,28 @@ class Control {
       this.parseWeatherApiResponse.bind(this)
     );
   }
+
+  updateAirQuality(location) {
+  const params = {
+    latitude: location.latitude,
+    longitude: location.longitude,
+    current: ['us_aqi'],
+  };
+
+  return fetchWeatherApi(AIR_QUALITY, params)
+    .then((response) => {
+      let current = response[0].current();
+
+      this.model.setReactState({
+        current: {
+          us_aqi: current.variables(0).value(),
+        },
+      });
+    })
+    .catch((error) => {
+      console.warn('Air quality lookup failed:', error);
+    });
+}
 
   parseWeatherApiResponse(response) {
     response = response[0];

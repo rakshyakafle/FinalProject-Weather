@@ -11,7 +11,7 @@ class Model {
         relative_humidity_2m: null,
         precipitation: null,
         weather_code: null,
-        cloud_cover: null,
+        us_aqi: null,
         wind_speed_10m: null,
         wind_direction_10m: null,
       },

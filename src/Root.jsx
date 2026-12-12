@@ -143,8 +143,12 @@ may wither before its blast."
             </dd>
           </div>
           <div>
-            <dt>Cloud cover</dt>
-            <dd>{formatPercent(current.cloud_cover)}</dd>
+            <dt>Air Quality Index</dt>
+            <dd>
+              {Number.isFinite(current.us_aqi)
+              ? Math.round(current.us_aqi)
+              : 'Unavailable' }
+              </dd>
           </div>
           <div>
             <dt>Precipitation</dt>
